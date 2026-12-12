@@ -1,0 +1,1 @@
+Build trigger file. The Android TV APK is built by GitHub Actions workflow .github/workflows/build-apk.yml.
