@@ -10,10 +10,10 @@ body{padding:4vh 5vw;background:radial-gradient(ellipse at 15% 0%,#173d50 0,tran
 .kicker{color:#35ddc2;font-size:1.8vh;font-weight:bold;letter-spacing:3px;text-transform:uppercase;margin:0 0 1vh}
 h2{font-size:3.2vh;margin:0 0 1vh}.sub{color:#a9bacb;font-size:2vh;margin:0 0 2.4vh}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-button{min-height:92px;border:1px solid #35566b;border-radius:18px;background:linear-gradient(135deg,#1a3449,#15283b);color:#fff;font-size:2.6vh;font-weight:700;text-align:left;padding:18px 24px;display:flex;align-items:center;gap:18px;cursor:pointer;transition:.15s}
+button{min-height:92px;border:1px solid #35566b;border-radius:18px;background:linear-gradient(135deg,#1a3449,#15283b);color:#fff;font-size:2.6vh;font-weight:700;text-align:left;padding:18px 24px;display:flex;align-items:center;gap:18px;cursor:pointer;transition:background .15s,border-color .15s}
 button .num{width:46px;height:46px;border-radius:14px;background:#1c625f;color:#62f1d5;display:grid;place-items:center;font-size:22px;flex:none}
 button .label{display:flex;flex-direction:column;gap:6px}button small{font-size:1.6vh;color:#a4b8c8;font-weight:400}
-button:focus{outline:4px solid #46f0d1;background:linear-gradient(135deg,#175d61,#173b55);transform:scale(1.025);box-shadow:0 0 28px #31d9bd44}
+button:focus,button:focus-visible{outline:5px solid #62ffe0;outline-offset:4px;border-color:#62ffe0;background:linear-gradient(135deg,#175d61,#173b55);box-shadow:0 0 30px #31d9bd66}
 .footer{display:flex;justify-content:space-between;align-items:center;margin-top:2.4vh;color:#8299ad;font-size:1.65vh}.safe{color:#54dfbd}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.top{gap:12px}.logo{width:68px;height:68px}}
 </style></head>
@@ -31,17 +31,42 @@ button:focus{outline:4px solid #46f0d1;background:linear-gradient(135deg,#175d61
 </header>
 <section class="panel">
 <div class="kicker">WELCOME HOME</div><h2>Choose your streaming site</h2>
-<p class="sub">Select a site with your TV remote. Press OK to open.</p>
-<div class="grid">
-<button onclick="go('https://movielinkbd.com')"><span class="num">▶</span><span class="label">MovieLinkBD<small>Primary website</small></span></button>
-<button onclick="go('https://movielinkbd.one')"><span class="num">01</span><span class="label">Alternative One<small>Backup website</small></span></button>
-<button onclick="go('https://movielinkbd.tv')"><span class="num">02</span><span class="label">Alternative Two<small>Backup website</small></span></button>
-<button onclick="go('https://movielinkbd.shop')"><span class="num">03</span><span class="label">Alternative Three<small>Backup website</small></span></button>
+<p class="sub">Use the arrow keys to move · Press OK to open · BACK to return</p>
+<div class="grid" id="sites">
+<button type="button" data-url="https://movielinkbd.com"><span class="num">▶</span><span class="label">MovieLinkBD<small>Primary website</small></span></button>
+<button type="button" data-url="https://movielinkbd.one"><span class="num">01</span><span class="label">Alternative One<small>Backup website</small></span></button>
+<button type="button" data-url="https://movielinkbd.tv"><span class="num">02</span><span class="label">Alternative Two<small>Backup website</small></span></button>
+<button type="button" data-url="https://movielinkbd.shop"><span class="num">03</span><span class="label">Alternative Three<small>Backup website</small></span></button>
 </div>
-<div class="footer"><span class="safe">✦ Pop-ups & known ad domains blocked</span><span>BACK · Return to previous page</span></div>
+<div class="footer"><span class="safe">✦ Known ad domains & pop-ups blocked</span><span>BACK · Previous page</span></div>
 </section></main>
 <script>
-function go(url){location.href=url}
-document.querySelector('button').focus();
-document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&document.activeElement.tagName!=='BUTTON'){document.querySelector('button').focus()}});
+(function(){
+ const buttons=[...document.querySelectorAll('#sites button')];
+ buttons.forEach(b=>b.addEventListener('click',()=>location.href=b.dataset.url));
+ function moveFocus(key){
+   const current=document.activeElement;
+   if(!current||!current.matches('button')){buttons[0].focus();return true;}
+   const a=current.getBoundingClientRect(), acx=a.left+a.width/2, acy=a.top+a.height/2;
+   let best=null,score=Infinity;
+   buttons.forEach(el=>{if(el===current)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+     const dx=x-acx,dy=y-acy;let primary,secondary;
+     if(key==='ArrowRight'){if(dx<=4)return;primary=dx;secondary=Math.abs(dy)}
+     if(key==='ArrowLeft'){if(dx>=-4)return;primary=-dx;secondary=Math.abs(dy)}
+     if(key==='ArrowDown'){if(dy<=4)return;primary=dy;secondary=Math.abs(dx)}
+     if(key==='ArrowUp'){if(dy>=-4)return;primary=-dy;secondary=Math.abs(dx)}
+     const s=primary+secondary*1.8;if(s<score){score=s;best=el;}
+   });
+   if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'});return true;}
+   return false;
+ }
+ document.addEventListener('keydown',e=>{
+   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+     if(moveFocus(e.key)){e.preventDefault();e.stopPropagation();}
+   }else if(e.key==='Enter'||e.key===' '){
+     if(document.activeElement&&document.activeElement.matches('button')){e.preventDefault();document.activeElement.click();}
+   }
+ },true);
+ buttons[0].focus();
+})();
 </script></body></html>
