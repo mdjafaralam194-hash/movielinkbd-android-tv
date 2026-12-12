@@ -46,7 +46,9 @@ public class MainActivity extends Activity {
             URI parsed = new URI(url);
             String path = parsed.getPath() == null ? "" : parsed.getPath().toLowerCase(Locale.US);
             // Block common ad-delivery and pop-under URL paths without blocking generic words like "ads".
-            return path.matches(".*(^|/)(adserver|adservice|popunder|clickunder|popup|advertisement|bannerads?)(/|\\\\.|$).*");
+            String[] adPaths = {"/adserver", "/adservice", "/popunder", "/clickunder", "/popup", "/advertisement", "/bannerad"};
+            for (String marker : adPaths) if (path.contains(marker)) return true;
+            return false;
         } catch (Exception ignored) {
             return u.contains("/popunder/") || u.contains("/clickunder/") || u.contains("/adserver/");
         }
