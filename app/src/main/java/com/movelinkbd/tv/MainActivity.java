@@ -118,9 +118,6 @@ public class MainActivity extends Activity {
         cookieManager.setAcceptCookie(true);
         cookieManager.setAcceptThirdPartyCookies(web, false);
 
-        if (Build.VERSION.SDK_INT >= 26) {
-            try { WebView.setSafeBrowsingEnabled(true); } catch (Exception ignored) {}
-        }
 
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
