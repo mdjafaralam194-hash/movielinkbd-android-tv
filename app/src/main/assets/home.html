@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;background:#101522;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:4vh 5vw}h1{font-size:5vh;margin:1vh}p{color:#b9c4d8;font-size:2.4vh}.grid{display:grid;grid-template-columns:1fr 1fr;gap:2vh;margin:4vh auto;max-width:1000px}button{font-size:3vh;font-weight:bold;padding:3vh;background:#26364f;color:white;border:3px solid #526987;border-radius:16px}button:focus{outline:5px solid #38bdf8;background:#14517a}small{color:#9fb0c9;font-size:2vh}
+</style></head><body><h1>MovieLinkBD TV</h1><p>আপনার পছন্দের সাইট নির্বাচন করুন</p><div class="grid">
+<button onclick="go('https://movielinkbd.com')">MovieLinkBD</button>
+<button onclick="go('https://movielinkbd.one')">Alternative 1</button>
+<button onclick="go('https://movielinkbd.tv')">Alternative 2</button>
+<button onclick="go('https://movielinkbd.shop')">Alternative 3</button></div><small>Remote: Up / Down / Left / Right / OK • Back: Previous page</small>
+<script>function go(u){location.href=u}document.querySelector('button').focus();document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement.tagName!=='BUTTON')document.querySelector('button').focus()})</script></body></html>
