@@ -42,7 +42,14 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) {}
         String u = url.toLowerCase(Locale.US);
-        return u.contains("/popunder") || u.contains("clickunder") || u.contains("adserver");
+        try {
+            URI parsed = new URI(url);
+            String path = parsed.getPath() == null ? "" : parsed.getPath().toLowerCase(Locale.US);
+            // Block common ad-delivery and pop-under URL paths without blocking generic words like "ads".
+            return path.matches(".*(^|/)(adserver|adservice|popunder|clickunder|popup|advertisement|bannerads?)(/|\\\\.|$).*");
+        } catch (Exception ignored) {
+            return u.contains("/popunder/") || u.contains("/clickunder/") || u.contains("/adserver/");
+        }
     }
 
     private WebResourceResponse emptyResponse() {
@@ -103,6 +110,15 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(false);
         if (Build.VERSION.SDK_INT >= 21) s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+
+        // Reduce third-party ad/tracker cookie profiling. Some embedded players may require third-party cookies.
+        CookieManager cookieManager = CookieManager.getInstance();
+        cookieManager.setAcceptCookie(true);
+        cookieManager.setAcceptThirdPartyCookies(web, false);
+
+        if (Build.VERSION.SDK_INT >= 26) {
+            try { WebView.setSafeBrowsingEnabled(true); } catch (Exception ignored) {}
+        }
 
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
