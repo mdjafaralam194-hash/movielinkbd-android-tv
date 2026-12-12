@@ -6,6 +6,7 @@ import android.os.Build;
 import android.webkit.*;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.graphics.Bitmap;
 import android.net.http.SslError;
 import java.io.BufferedReader;
@@ -41,13 +42,37 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) {}
         String u = url.toLowerCase(Locale.US);
-        return u.contains("/popunder") || u.contains("clickunder") ||
-               u.contains("adserver") || u.contains("doubleclick.net");
+        return u.contains("/popunder") || u.contains("clickunder") || u.contains("adserver");
     }
 
     private WebResourceResponse emptyResponse() {
         return new WebResourceResponse("text/plain", "UTF-8",
                 new java.io.ByteArrayInputStream(new byte[0]));
+    }
+
+    private void injectTvNavigation(WebView view) {
+        String script = "(function(){try{" +
+            "if(window.__mlbdTvKeys)return;window.__mlbdTvKeys=true;" +
+            "var css=':focus{outline:4px solid #62ffe0!important;outline-offset:3px!important;box-shadow:0 0 18px #31d9bd66!important}button,a,input,select,textarea,[role=button],[tabindex]{scroll-margin:28px}'+" +
+            " 'button,a,input,select,textarea,[role=button]{min-height:38px}' ;" +
+            "var st=document.createElement('style');st.textContent=css;document.head&&document.head.appendChild(st);" +
+            "function items(){return Array.prototype.slice.call(document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[role=button],[tabindex]')).filter(function(e){var r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&!e.disabled&&e.tabIndex>=0;});}" +
+            "function move(k){var all=items(),cur=document.activeElement;if(!cur||all.indexOf(cur)<0){if(all.length){all[0].focus();all[0].scrollIntoView({block:'nearest'});return true;}return false;}" +
+            "var a=cur.getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2,best=null,bs=1e20;" +
+            "all.forEach(function(el){if(el===cur)return;var r=el.getBoundingClientRect(),dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy,p,q;" +
+            "if(k==='ArrowRight'){if(dx<=4)return;p=dx;q=Math.abs(dy)}if(k==='ArrowLeft'){if(dx>=-4)return;p=-dx;q=Math.abs(dy)}" +
+            "if(k==='ArrowDown'){if(dy<=4)return;p=dy;q=Math.abs(dx)}if(k==='ArrowUp'){if(dy>=-4)return;p=-dy;q=Math.abs(dx)}" +
+            "var sc=p+q*1.7;if(sc<bs){bs=sc;best=el;}});" +
+            "if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'});return true;}return false;}" +
+            "document.addEventListener('keydown',function(e){if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)<0)return;" +
+            "var t=e.target,tag=(t&&t.tagName||'').toLowerCase();if(tag==='video'||tag==='audio'||tag==='input'||tag==='textarea'||tag==='select'||(t&&t.isContentEditable))return;" +
+            "if(move(e.key)){e.preventDefault();e.stopImmediatePropagation();}},true);" +
+            "var mo=new MutationObserver(function(){items().forEach(function(e){if(e.tagName==='A'&& !e.hasAttribute('tabindex'))e.setAttribute('tabindex','0');});});" +
+            "if(document.documentElement)mo.observe(document.documentElement,{childList:true,subtree:true});" +
+            "items().forEach(function(e){if(e.tagName==='A'&&!e.hasAttribute('tabindex'))e.setAttribute('tabindex','0');});" +
+            "}catch(e){}})();";
+        if (Build.VERSION.SDK_INT >= 19) view.evaluateJavascript(script, null);
+        else view.loadUrl("javascript:" + script);
     }
 
     @Override public void onCreate(Bundle saved) {
@@ -64,6 +89,7 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
+        web.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -81,8 +107,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 if (url == null || isBlocked(url)) return true;
-                if (url.startsWith("https://") || url.startsWith("http://")) return false;
-                return true;
+                return !(url.startsWith("https://") || url.startsWith("http://"));
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, String url) {
                 if (url != null && isBlocked(url)) return emptyResponse();
@@ -93,35 +118,30 @@ public class MainActivity extends Activity {
                 if (isBlocked(url)) return emptyResponse();
                 return super.shouldInterceptRequest(view, request);
             }
-            @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
-                handler.cancel();
-            }
-            @Override public void onPageStarted(WebView view, String url, Bitmap icon) {
-                if (url != null && isBlocked(url)) view.loadUrl("file:///android_asset/home.html");
-                super.onPageStarted(view, url, icon);
+            @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) { handler.cancel(); }
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                injectTvNavigation(view);
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
-            @Override public boolean onCreateWindow(WebView view, boolean dialog, boolean userGesture, android.os.Message resultMsg) {
-                return false;
-            }
-            @Override public void onPermissionRequest(PermissionRequest request) {
-                request.deny();
-            }
+            @Override public boolean onCreateWindow(WebView view, boolean dialog, boolean userGesture, android.os.Message resultMsg) { return false; }
+            @Override public void onPermissionRequest(PermissionRequest request) { request.deny(); }
         });
         setContentView(web);
         web.loadUrl("file:///android_asset/home.html");
         web.requestFocus(View.FOCUS_DOWN);
     }
 
-    @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            if (web != null && web.canGoBack()) web.goBack();
-            else if (web != null) web.loadUrl("file:///android_asset/home.html");
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+            if (web != null) {
+                if (web.canGoBack()) web.goBack();
+                else web.loadUrl("file:///android_asset/home.html");
+            }
             return true;
         }
-        if (keyCode == KeyEvent.KEYCODE_HOME) return super.onKeyDown(keyCode, event);
-        return super.onKeyDown(keyCode, event);
+        return super.dispatchKeyEvent(event);
     }
 
     @Override protected void onDestroy() {
