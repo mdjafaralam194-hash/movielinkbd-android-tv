@@ -2,70 +2,96 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#080f1b;color:#f5f7fb;font-family:Arial,sans-serif}
-body{padding:4vh 5vw;background:radial-gradient(ellipse at 15% 0%,#173d50 0,transparent 42%),radial-gradient(ellipse at 100% 100%,#20204a 0,transparent 45%),#080f1b}
-.shell{max-width:1120px;margin:auto}.top{display:flex;align-items:center;gap:22px;margin:0 0 3vh}.logo{width:92px;height:92px;flex:none;filter:drop-shadow(0 8px 18px #00d5bd33)}
-.brand h1{font-size:clamp(28px,4.6vh,48px);letter-spacing:.5px;margin:0;font-weight:800}.brand h1 span{color:#30e0c1}.brand p{margin:9px 0 0;color:#9db1c5;font-size:2.1vh}
-.panel{background:linear-gradient(135deg,#14283aee,#101a2cee);border:1px solid #29485a;border-radius:26px;padding:3vh 3vw;box-shadow:0 18px 60px #0007}
-.kicker{color:#35ddc2;font-size:1.8vh;font-weight:bold;letter-spacing:3px;text-transform:uppercase;margin:0 0 1vh}
-h2{font-size:3.2vh;margin:0 0 1vh}.sub{color:#a9bacb;font-size:2vh;margin:0 0 2.4vh}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-button{min-height:92px;border:1px solid #35566b;border-radius:18px;background:linear-gradient(135deg,#1a3449,#15283b);color:#fff;font-size:2.6vh;font-weight:700;text-align:left;padding:18px 24px;display:flex;align-items:center;gap:18px;cursor:pointer;transition:background .15s,border-color .15s}
-button .num{width:46px;height:46px;border-radius:14px;background:#1c625f;color:#62f1d5;display:grid;place-items:center;font-size:22px;flex:none}
-button .label{display:flex;flex-direction:column;gap:6px}button small{font-size:1.6vh;color:#a4b8c8;font-weight:400}
-button:focus,button:focus-visible{outline:5px solid #62ffe0;outline-offset:4px;border-color:#62ffe0;background:linear-gradient(135deg,#175d61,#173b55);box-shadow:0 0 30px #31d9bd66}
-.footer{display:flex;justify-content:space-between;align-items:center;margin-top:2.4vh;color:#8299ad;font-size:1.65vh}.safe{color:#54dfbd}
-@media(max-width:700px){.grid{grid-template-columns:1fr}.top{gap:12px}.logo{width:68px;height:68px}}
+:root{--cyan:#5cf2dc;--blue:#46a9ff;--muted:#a8b9cc}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:#070b14;color:#f7f9ff;font-family:Arial,sans-serif}
+body{min-height:100vh;padding:4vh 5vw;background:radial-gradient(ellipse at 12% 8%,#123c4d 0,transparent 37%),radial-gradient(ellipse at 90% 90%,#25234c 0,transparent 40%),linear-gradient(135deg,#070b14,#0b1422)}
+.shell{max-width:1240px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:3vh}
+.brand{display:flex;align-items:center;gap:18px}
+.logo{width:82px;height:82px;filter:drop-shadow(0 8px 22px #28d9c455)}
+.brand h1{font-size:clamp(30px,5vh,54px);letter-spacing:1px;margin:0;font-weight:900}
+.brand h1 span{color:var(--cyan)}
+.brand p{margin:7px 0 0;color:var(--muted);font-size:1.8vh;letter-spacing:2px;text-transform:uppercase}
+.topmark{border:1px solid #28475a;background:#112234aa;border-radius:999px;padding:10px 18px;color:#b7d4e5;font-size:1.6vh;letter-spacing:1.5px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:stretch}
+.panel{background:linear-gradient(145deg,#12263aee,#0e1728ee);border:1px solid #2a4b60;border-radius:28px;padding:3.4vh 3vw;box-shadow:0 22px 70px #0008}
+.kicker{color:var(--cyan);font-size:1.65vh;font-weight:bold;letter-spacing:3px;margin:0 0 1.2vh}
+h2{font-size:clamp(25px,3.6vh,40px);line-height:1.15;margin:0 0 1vh}
+.sub{color:#a9bbce;font-size:1.9vh;line-height:1.5;margin:0 0 2.5vh}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button{font-family:inherit;min-height:92px;border:1px solid #31546b;border-radius:18px;background:linear-gradient(135deg,#1a344a,#14263a);color:#fff;font-size:2.25vh;font-weight:800;text-align:left;padding:17px 20px;display:flex;align-items:center;gap:16px;cursor:pointer}
+button .symbol{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#176d6a,#1c4e76);color:#8dffea;display:grid;place-items:center;font-size:22px;flex:none}
+button .label{display:flex;flex-direction:column;gap:6px}
+button small{font-size:1.5vh;color:#a8bacb;font-weight:400}
+button:focus,button:focus-visible,a:focus{outline:5px solid var(--cyan);outline-offset:4px;border-color:var(--cyan);background:linear-gradient(135deg,#175c61,#173b58);box-shadow:0 0 30px #31d9bd66}
+.side{display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.feature{border-radius:22px;padding:2.5vh 2vw;background:linear-gradient(135deg,#102f40,#172044);border:1px solid #2a5267}
+.feature .big{font-size:4vh;font-weight:900;color:var(--cyan);margin-bottom:8px}
+.feature p{font-size:1.8vh;color:#b4c5d6;line-height:1.5;margin:0}
+.remote{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;background:#0b1726;border:1px solid #263d54}
+.pad{width:62px;height:62px;border-radius:50%;border:2px solid #477184;display:grid;place-items:center;color:#d9fff8;font-size:21px;line-height:1}
+.remote strong{display:block;font-size:1.8vh;margin-bottom:5px}
+.remote small{color:#9db0c2;font-size:1.55vh;line-height:1.5}
+.footer{display:flex;justify-content:space-between;align-items:center;margin-top:2.2vh;color:#8198ad;font-size:1.5vh}
+.safe{color:#69e9c9}
+@media(max-width:850px){.hero{grid-template-columns:1fr}.side{display:none}.topmark{display:none}}
 </style></head>
 <body><main class="shell">
 <header class="top">
-<svg class="logo" viewBox="0 0 100 100" role="img" aria-label="MovieLinkBD logo">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#47f0ce"/><stop offset="1" stop-color="#1887b5"/></linearGradient></defs>
-<rect x="5" y="5" width="90" height="90" rx="26" fill="#112c3c" stroke="#2c6470" stroke-width="2"/>
-<path d="M25 30h50a7 7 0 0 1 7 7v26a7 7 0 0 1-7 7H25a7 7 0 0 1-7-7V37a7 7 0 0 1 7-7Z" fill="url(#g)"/>
-<path d="m43 39 22 11-22 12Z" fill="#09202d"/>
-<path d="M29 23v7m14-7v7m14-7v7m14-7v7M29 70v7m14-7v7m14-7v7m14-7v7" stroke="#69f3d9" stroke-width="3" stroke-linecap="round"/>
-<path d="M69 78h10" stroke="#47f0ce" stroke-width="4" stroke-linecap="round"/>
+<div class="brand">
+<svg class="logo" viewBox="0 0 100 100" role="img" aria-label="WS Movies logo">
+<defs><linearGradient id="ws" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#75ffe4"/><stop offset="1" stop-color="#248bdb"/></linearGradient></defs>
+<rect x="3" y="3" width="94" height="94" rx="27" fill="#10293b" stroke="#3c8290" stroke-width="2"/>
+<path d="M15 28h12l7 31 8-25h10l8 25 7-31h12L86 74H72L61 43 51 74H37Z" fill="url(#ws)"/>
+<path d="M22 82h56" stroke="#64f6dd" stroke-width="4" stroke-linecap="round"/>
 </svg>
-<div class="brand"><h1>MovieLink<span>BD</span> TV</h1><p>Your big-screen movie destination</p></div>
-</header>
-<section class="panel">
-<div class="kicker">WELCOME HOME</div><h2>Choose your streaming site</h2>
-<p class="sub">Use the arrow keys to move · Press OK to open · BACK to return</p>
-<div class="grid" id="sites">
-<button type="button" data-url="https://movielinkbd.com"><span class="num">▶</span><span class="label">MovieLinkBD<small>Primary website</small></span></button>
-<button type="button" data-url="https://movielinkbd.one"><span class="num">01</span><span class="label">Alternative One<small>Backup website</small></span></button>
-<button type="button" data-url="https://movielinkbd.tv"><span class="num">02</span><span class="label">Alternative Two<small>Backup website</small></span></button>
-<button type="button" data-url="https://movielinkbd.shop"><span class="num">03</span><span class="label">Alternative Three<small>Backup website</small></span></button>
+<div><h1>WS <span>MOVIES</span></h1><p>Your cinema. Your big screen.</p></div>
 </div>
-<div class="footer"><span class="safe">✦ Known ad domains & pop-ups blocked</span><span>BACK · Previous page</span></div>
-</section></main>
+<div class="topmark">SMART TV EXPERIENCE</div>
+</header>
+<section class="hero">
+<div class="panel">
+<div class="kicker">WELCOME TO WS MOVIES</div>
+<h2>Choose where to<br>start watching</h2>
+<p class="sub">Select a streaming destination using your TV remote.</p>
+<div class="grid" id="sites">
+<button type="button" data-url="https://movielinkbd.com"><span class="symbol">▶</span><span class="label">Main Website<small>WS Movies home</small></span></button>
+<button type="button" data-url="https://movielinkbd.one"><span class="symbol">01</span><span class="label">Alternative One<small>Backup destination</small></span></button>
+<button type="button" data-url="https://movielinkbd.tv"><span class="symbol">02</span><span class="label">Alternative Two<small>Backup destination</small></span></button>
+<button type="button" data-url="https://movielinkbd.shop"><span class="symbol">03</span><span class="label">Alternative Three<small>Backup destination</small></span></button>
+</div>
+<div class="footer"><span class="safe">✦ Popup protection enabled</span><span>BACK · Return</span></div>
+</div>
+<aside class="side">
+<div class="feature"><div class="big">WS</div><p>A clean, cinematic TV interface designed for comfortable navigation from your sofa.</p></div>
+<div class="remote"><div class="pad">✥</div><div><strong>Made for your remote</strong><small>Arrow keys to move<br>OK to select · BACK to return</small></div></div>
+<div class="feature"><div class="kicker">BIG SCREEN MODE</div><p>Landscape layout · Clear focus highlight · Lightweight interface for Android TV.</p></div>
+</aside>
+</section>
+</main>
 <script>
 (function(){
- const buttons=[...document.querySelectorAll('#sites button')];
- buttons.forEach(b=>b.addEventListener('click',()=>location.href=b.dataset.url));
+ const buttons=Array.from(document.querySelectorAll('#sites button'));
+ buttons.forEach(b=>b.addEventListener('click',()=>{location.href=b.dataset.url;}));
  function moveFocus(key){
-   const current=document.activeElement;
-   if(!current||!current.matches('button')){buttons[0].focus();return true;}
-   const a=current.getBoundingClientRect(), acx=a.left+a.width/2, acy=a.top+a.height/2;
-   let best=null,score=Infinity;
-   buttons.forEach(el=>{if(el===current)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
-     const dx=x-acx,dy=y-acy;let primary,secondary;
-     if(key==='ArrowRight'){if(dx<=4)return;primary=dx;secondary=Math.abs(dy)}
-     if(key==='ArrowLeft'){if(dx>=-4)return;primary=-dx;secondary=Math.abs(dy)}
-     if(key==='ArrowDown'){if(dy<=4)return;primary=dy;secondary=Math.abs(dx)}
-     if(key==='ArrowUp'){if(dy>=-4)return;primary=-dy;secondary=Math.abs(dx)}
-     const s=primary+secondary*1.8;if(s<score){score=s;best=el;}
-   });
-   if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'});return true;}
-   return false;
+  const current=document.activeElement;
+  if(!current||!buttons.includes(current)){buttons[0].focus();return true;}
+  const a=current.getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2;
+  let best=null,score=Infinity;
+  buttons.forEach(el=>{if(el===current)return;const r=el.getBoundingClientRect(),dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy;let p,q;
+   if(key==='ArrowRight'){if(dx<=3)return;p=dx;q=Math.abs(dy)}
+   if(key==='ArrowLeft'){if(dx>=-3)return;p=-dx;q=Math.abs(dy)}
+   if(key==='ArrowDown'){if(dy<=3)return;p=dy;q=Math.abs(dx)}
+   if(key==='ArrowUp'){if(dy>=-3)return;p=-dy;q=Math.abs(dx)}
+   const s=p+q*1.8;if(s<score){score=s;best=el;}
+  });
+  if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'});return true;}
+  return false;
  }
  document.addEventListener('keydown',e=>{
-   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
-     if(moveFocus(e.key)){e.preventDefault();e.stopPropagation();}
-   }else if(e.key==='Enter'||e.key===' '){
-     if(document.activeElement&&document.activeElement.matches('button')){e.preventDefault();document.activeElement.click();}
-   }
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){if(moveFocus(e.key)){e.preventDefault();e.stopImmediatePropagation();}}
+  else if(e.key==='Enter'||e.key===' '){const el=document.activeElement;if(buttons.includes(el)){e.preventDefault();el.click();}}
  },true);
  buttons[0].focus();
 })();
