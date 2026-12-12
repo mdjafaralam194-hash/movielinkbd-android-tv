@@ -62,6 +62,14 @@ public class MainActivity extends Activity {
     private void injectTvNavigation(WebView view) {
         String script = "(function(){try{" +
             "if(window.__mlbdTvKeys)return;window.__mlbdTvKeys=true;" +
+            // Stop script-created popups and new-tab ad redirects.
+            "try{window.open=function(){return null;};}catch(e){}" +
+            "document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a'):null;if(a){var href=(a.href||'').toLowerCase(),txt=(a.innerText||a.textContent||'').toLowerCase();if(a.target==='_blank'||/download|\.zip|\.apk|\.exe/.test(txt+' '+href)){if(a.target==='_blank'){e.preventDefault();e.stopImmediatePropagation();return;}}}},true);" +
+            // Hide episode download links/buttons while leaving play/watch controls available.
+            "function hideDownloads(){var els=document.querySelectorAll('a,button,[role=button]');els.forEach(function(el){if(el.dataset.mlbdDlChecked)return;var t=(el.innerText||el.textContent||'').trim().toLowerCase(),h=(el.getAttribute('href')||'').toLowerCase(),v=(el.getAttribute('title')||'').toLowerCase();if(/download|\b480p\b|\b720p\b|\b1080p\b|\b2160p\b/.test(t+' '+v)||/download/.test(h)){el.dataset.mlbdDlChecked='1';el.style.setProperty('display','none','important');el.setAttribute('aria-hidden','true');}});}" +
+            "hideDownloads();" +
+            "var dlObs=new MutationObserver(function(){hideDownloads();});" +
+            "if(document.documentElement)dlObs.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href','title']});" +
             "var css=':focus{outline:4px solid #62ffe0!important;outline-offset:3px!important;box-shadow:0 0 18px #31d9bd66!important}button,a,input,select,textarea,[role=button],[tabindex]{scroll-margin:28px}'+" +
             " 'button,a,input,select,textarea,[role=button]{min-height:38px}' ;" +
             "var st=document.createElement('style');st.textContent=css;document.head&&document.head.appendChild(st);" +
@@ -121,6 +129,11 @@ public class MainActivity extends Activity {
 
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (url == null || isBlocked(url)) return true;
+                return !(url.startsWith("https://") || url.startsWith("http://"));
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String url = request.getUrl().toString();
                 if (url == null || isBlocked(url)) return true;
                 return !(url.startsWith("https://") || url.startsWith("http://"));
             }
